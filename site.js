@@ -5,6 +5,13 @@
     set(v) { try { localStorage.setItem('kk-office', v); } catch (e) {} },
   };
 
+  // Phone menu: the Menu button opens and closes the page links.
+  document.documentElement.classList.add('js');
+  document.querySelectorAll('[data-menu]').forEach(btn => {
+    const head = btn.closest('header');
+    btn.addEventListener('click', () => { btn.setAttribute('aria-expanded', String(head.classList.toggle('open'))); });
+  });
+
   // Office switcher in the header: go to the chosen office's homepage.
   document.querySelectorAll('[data-switch]').forEach(sel => {
     sel.addEventListener('change', () => { location.href = sel.value; });

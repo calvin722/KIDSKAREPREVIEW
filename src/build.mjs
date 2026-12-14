@@ -37,16 +37,12 @@ function build(mode) {
   const map = (on) => {
     const P = (lon, lat) => [((lon + 109.25) * 83).toFixed(1), ((37.2 - lat) * 100).toFixed(1)];
     const poly = [[-109.05, 37], [-103, 37], [-103.04, 32], [-106.62, 32], [-106.53, 31.78], [-108.21, 31.78], [-108.21, 31.33], [-109.05, 31.33]].map(p => P(...p).join(',')).join(' ');
-    const line = pts => 'M' + pts.map(p => P(...p).join(',')).join(' L');
-    const rio = line([[-105.95, 37], [-106.1, 36], [-106.65, 35.08], [-106.9, 34.06], [-107.25, 33.13], [-106.85, 32.6], [-106.8, 32.3], [-106.53, 31.78]]);
-    const pecos = line([[-105.6, 35.6], [-105.1, 35.1], [-104.68, 34.94], [-104.4, 33.4], [-104.22, 32.42], [-103.98, 32.0]]);
     const lab = { 'las-cruces': [-14, 4, 'end'], anthony: [-14, 14, 'end'], alamogordo: [14, 5, 'start'], roswell: [14, 5, 'start'], carlsbad: [0, 30, 'middle'], hobbs: [-14, -10, 'end'], clovis: [-14, 5, 'end'], farmington: [14, 5, 'start'] };
-    const ref = [['Albuquerque', -106.65, 35.08], ['Santa Fe', -105.94, 35.69]].map(([n, lo, la]) => { const [x, y] = P(lo, la); return `<circle cx="${x}" cy="${y}" r="4" fill="var(--soft)"/><text x="${+x + 9}" y="${+y + 5}" style="font-weight:500;font-size:13px;fill:var(--soft)">${n}</text>`; }).join('');
     const pins = locations.map(L => {
       const [x, y] = P(L.lon, L.lat); const [dx, dy, a] = lab[L.slug];
       return `<a href="${u(L.slug + '/')}" class="${L.slug === on ? 'on' : ''}" aria-label="KidsKare ${L.city} office"><circle class="halo" cx="${x}" cy="${y}" r="26" fill="transparent"/><circle class="pin" cx="${x}" cy="${y}" r="${L.slug === on ? 12 : 9}"/><text x="${+x + dx}" y="${+y + dy}" text-anchor="${a}">${L.city}</text></a>`;
     }).join('');
-    return `<svg class="map" viewBox="0 0 540 600" role="img" aria-label="Map of New Mexico showing the eight KidsKare offices"><polygon class="state" points="${poly}"/><path class="river" d="${rio}"/><path class="river" d="${pecos}"/>${ref}${pins}</svg>`;
+    return `<svg class="map" viewBox="0 0 540 600" role="img" aria-label="Map of New Mexico showing the eight KidsKare offices"><polygon class="state" points="${poly}"/>${pins}</svg>`;
   };
 
   const hoursTable = L => `<table class="hours" data-hours>${L.hours.map((h, i) => `<tr data-day="${i}"><td>${DAYS[i]}</td><td${h[1] ? '' : ' class="closed"'}>${h[1] ? `${h[1]} to ${h[2]}` : 'Closed'}</td></tr>`).join('')}</table>${L.hoursConfirm ? '<p class="note"><span class="tbd">Hours copied from the current site; office to confirm.</span></p>' : ''}`;
@@ -54,7 +50,7 @@ function build(mode) {
 
   const officeCard = L => `<article class="office" data-office="${L.slug}"><a class="thumb" href="${u(L.slug + '/')}" tabindex="-1" aria-hidden="true">${img('office-' + L.slug + '.jpg', '')}</a><span class="tag">${L.city}, NM</span><h3><a href="${u(L.slug + '/')}">KidsKare ${L.city}</a></h3><div class="addr">${esc(L.street)}<br>${L.city}, NM ${L.zip}</div><a class="ph" href="${tel(L.phone)}">${L.phone}</a><div class="addr">${shortHours(L)}</div><div class="row"><a class="btn primary" href="${u(L.slug + '/')}">Visit office</a><a class="btn ghost" href="https://maps.google.com/?q=${encodeURIComponent(`KidsKare ${L.street} ${L.city} NM ${L.zip}`)}" rel="noopener">Directions</a></div></article>`;
 
-  const switcher = cur => `<label class="switch"><span>Office</span><select data-switch aria-label="Choose your KidsKare office"><option value="${u('locations/')}">All 8 offices</option>${locations.map(L => `<option value="${u(L.slug + '/')}"${L.slug === cur ? ' selected' : ''}>${L.city}</option>`).join('')}</select></label>`;
+  const switcher = cur => `<label class="switch"><select data-switch aria-label="Choose your KidsKare location"><option value="${u('locations/')}">Locations</option>${locations.map(L => `<option value="${u(L.slug + '/')}"${L.slug === cur ? ' selected' : ''}>${L.city}</option>`).join('')}</select></label>`;
 
   function page({ path, title, desc, body, L, active, schema }) {
     depth = path ? path.split('/').filter(Boolean).length : 0;
@@ -79,7 +75,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
 </head><body${L ? ` data-office="${L.slug}"` : ''}>
 <div class="draft">Draft preview · dotted underlines need client input</div>
 ${top}
-<header class="nav"><div class="wrap">${logo(u(L ? base : ''), 'Family Dentistry' + (L ? ' · ' + L.city : ''))}<nav class="links" aria-label="Main">${links}</nav>${switcher(L?.slug)}${cta}</div></header>
+<header class="nav"><div class="wrap">${logo(u(L ? base : ''), 'Family Dentistry' + (L ? ' · ' + L.city : ''))}<nav class="links" id="mainnav" aria-label="Main">${links}</nav>${switcher(L?.slug)}<button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"></span>Menu</button>${cta}</div></header>
 <main>${body()}</main>
 <footer class="band"><div class="wrap"><div class="cols">
 <div>${logo(u(''), 'Family Dentistry since ' + brand.since, true)}<p style="margin-top:14px">Dental care for kids, teens, adults and seniors in eight New Mexico communities.</p></div>
@@ -112,7 +108,8 @@ ${mbar}
 <p class="lede">KidsKare started in 1999 caring for New Mexico’s kids. Today our dentists see the whole family, from a first tooth to a first denture, at eight hometown offices. Medicaid welcome.</p>
 <div class="actions"><a class="btn primary" href="#offices">Find your office</a><a class="btn ghost" href="${u('insurance/')}">Insurance and Medicaid</a></div>
 <div class="stats"><div><b>Since 1999</b><span>Caring for NM families</span></div><div><b>8 offices</b><span>From Farmington to Anthony</span></div><div><b>All ages</b><span>Kids, teens, adults, seniors</span></div></div>
-</div><div>${map(null)}</div></div></section>
+</div><figure class="shot">${img('o-hero-family.jpg', 'Three generations of a family smiling together outdoors')}</figure></div></section>
+<section class="band mapband"><div class="wrap mapsec"><div class="mapbox">${map(null)}</div><div><h2>Eight hometown offices across New Mexico</h2><p class="lede">Pick your town on the map or in the list to see that office’s dentists, hours and phone number.</p><ul class="towns">${locations.map(L => `<li><a href="${u(L.slug + '/')}">${L.city}</a></li>`).join('')}</ul></div></div></section>
 ${promoBand(h)}
 <section class="band sand"><div class="wrap"><h2>One dental home for the whole family</h2><p class="lede">Book the kids’ cleanings and your own checkup at the same office, often on the same afternoon.</p>${stagesBlock()}<div class="actions"><a class="btn ghost" href="${u('services/')}">All services</a></div></div></section>
 ${smileTeaser(h)}

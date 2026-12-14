@@ -210,3 +210,54 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .jaw .hud{position:absolute;inset:auto 14px 12px;display:flex;justify-content:space-between;gap:10px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#0f5f93;opacity:.9}
 @media(min-width:1000px) and (max-width:1320px){nav.links{gap:4px 12px}nav.links a{font-size:14px}.logo span{display:none}}
 @media(max-width:700px){.agecard{grid-template-columns:96px minmax(0,1fr)}.bill{transform:none}}
+
+/* phones: menu button, compact header and shorter cards */
+.menu-btn{display:none}
+@media(max-width:700px){
+ .topbar{font-size:13px;padding-block:6px}
+ .topbar .wrap{justify-content:center;text-align:center}
+ .topbar .wrap>span:first-child{display:none}
+ header.nav .wrap{flex-wrap:wrap;gap:8px 10px}
+ .logo span{display:none}
+ .logo img{height:44px}
+ .switch{margin-left:auto;min-width:0}
+ .switch select{max-width:44vw;min-height:44px;padding:6px 8px}
+ .menu-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+ .menu-btn span{width:16px;height:2px;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
+ header.nav.open .menu-btn{background:var(--deep);color:#fff;border-color:var(--deep)}
+ nav.links{order:3;width:100%;margin:0;flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow:visible;gap:0}
+ .js nav.links{display:none}
+ .js header.nav.open nav.links{display:flex}
+ nav.links a{font-size:17px;padding:13px 4px;border-top:1px solid var(--line);white-space:normal}
+ nav.links a[aria-current]{box-shadow:none;color:var(--blue)}
+ .office .thumb{aspect-ratio:16/7}
+ .stage img{aspect-ratio:16/9}
+ .cityhead .city{font-size:clamp(40px,13vw,60px)}
+}
+
+/* home: small office map as the second section */
+.mapband{padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.mapsec{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.mapsec h2{margin-top:0}
+.towns{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.towns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+.towns a:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:700px){
+ .mapsec{grid-template-columns:minmax(0,1fr)}
+ .mapbox{max-width:250px;margin-inline:auto;order:2}
+ header.nav .wrap{flex-wrap:wrap}
+ .logo{flex:0 0 auto}
+ .logo img{height:40px}
+ .switch{flex:1 1 0;justify-content:flex-end}
+ .switch select{max-width:100%;width:100%}
+ .menu-btn{flex:0 0 auto;padding:0 12px}
+}
+.mapbox .map text{font-size:22px}
+.mapbox .map a .pin{r:11}
+@media(max-width:700px){
+ .hero>figure.shot{order:-1}
+ .hero>figure.shot img{aspect-ratio:16/10}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px;padding-top:18px}
+ .stats b{font-size:20px}
+ .stats span{font-size:13px}
+}
