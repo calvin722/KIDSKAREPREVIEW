@@ -16,7 +16,7 @@ Stock photos added 2026-12-14. All come from Unsplash's free library (not Unspla
 | s-age-adult.jpg | Smile Center: Adults and seniors | Vitaly Gariev | https://unsplash.com/photos/smiling-couple-in-white-t-shirts-against-blue-wall--M2c9SK1GP0 |
 | s-foods-good.jpg | Smile Center: Tooth-friendly foods | Fatane Rahimi | https://unsplash.com/photos/a-table-with-fruits-and-vegetables-hU0GEAYbrW4 |
 | s-foods-limit.jpg | Smile Center: Foods to limit | Jeswin Thomas | https://unsplash.com/photos/assorted-doughnuts-on-white-ceramic-plate-TyV8uETpfOg |
-| s-smile-teaser.jpg | Home: Smile Center teaser | Larm Rmah | https://unsplash.com/photos/five-children-smiling-while-doing-peace-hand-sign-AEaTUnvneik |
+| s-smile-teaser.jpg | Home: Smile Center teaser | Vitaly Gariev | https://unsplash.com/photos/a-happy-family-of-three-sitting-on-a-couch-2xb1csEK8As |
 
 ## Other images
 
