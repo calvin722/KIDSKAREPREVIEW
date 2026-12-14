@@ -17,7 +17,8 @@ The source is in `src/` and needs only Node (no packages to install).
 
 ## Before launch
 
-- Images named `o-*.jpg` are placeholders the owner picked. They come from other websites and are not licensed. Replace them with KidsKare's own or licensed photos.
+- Stock photos (`s-*.jpg`) are from Unsplash's free library. Sources are listed in `PHOTO-SOURCES.md`.
+- `o-hero-family.jpg` is the family photo the owner picked. Its licence is not known, so license or replace it.
 - The gift card terms need a compliance check, because gifts to Medicaid patients are restricted.
 - The Smile Center text needs a dentist's review.
 - Still needed from the client: booking links, dentist roster and headshots, confirmed hours, equipment list, and which offices do same-day crowns.

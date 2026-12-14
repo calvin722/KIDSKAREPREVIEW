@@ -97,7 +97,7 @@ ${mbar}
   }
 
   const faqBlock = list => list.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-  const stagesBlock = () => `<div class="stages">${stages.map(s => `<div class="stage">${img('o-gen-' + ({ kids: 'children', teens: 'teen', adults: 'adult', seniors: 'senior' })[s.key] + '.jpg', '')}<div class="age">${s.ages}</div><h3>${s.name}</h3><ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  const stagesBlock = () => `<div class="stages">${stages.map(s => `<div class="stage">${img('s-gen-' + ({ kids: 'children', teens: 'teen', adults: 'adult', seniors: 'senior' })[s.key] + '.jpg', '')}<div class="age">${s.ages}</div><h3>${s.name}</h3><ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   const labBlock = () => `<div class="split wide-r"><div><h2>Our own dental lab, under the same roof as our dentists</h2><p class="lede">KidsKare runs its own dental laboratory. Our technicians make crowns, appliances and other restorations and work directly with our dentists, which means fewer outside hand-offs and faster turnarounds for patients.</p><a class="btn ghost" href="${u('technology/')}">See our lab and technology</a></div><div class="gallery">${img('lab-team.jpg', 'KidsKare Lab technicians in the lab', 'big')}${img('lab-design.jpg', 'Technician designing a restoration on screen')}${img('lab-mill.jpg', 'Milling equipment in the KidsKare Lab')}${img('lab-room.jpg', 'KidsKare Lab workstations')}</div></div>`;
 
   // HOME
