@@ -46,71 +46,89 @@
   });
 }
 
-// 3D jaw scan animation (lab and technology). Pure canvas: a hidden-line wireframe model of both arches.
+// 3D tooth scan animation (lab and technology). Pure canvas: a smooth-shaded tooth turning under a soft scan ring.
 {
-  const U = 14, quads = [], gum = [];
-  const tooth = (i, upper) => {
-    const n = 14, half = (n - 1) / 2, back = Math.abs(i - half) / half;      // 0 front, 1 molars
-    const a = (i - half) / half * 1.32;
-    const cx = 0.92 * Math.sin(a), cz = -(1.12 * Math.cos(a)) + 0.45;        // front of the mouth faces the viewer
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const molar = back > 0.55, tw = molar ? 0.092 : 0.07 + 0.012 * (back < 0.2), td = 0.04 + 0.07 * back, ch = 0.3 - 0.1 * back;
-    const prof = [[0, molar ? 0.78 : 0.9, molar ? 0.8 : 0.22], [0.12, 1, molar ? 1 : 0.6], [0.4, 1.04, 1], [0.75, 0.9, 0.95], [1, 0.72, 0.8], [1.45, 0.5, 0.55], [1.9, 0.26, 0.3], [2.25, 0.06, 0.08]];
-    const rings = prof.map(([t, sw, sd], r) => Array.from({ length: U }, (_, u) => {
-      const th = u / U * Math.PI * 2, sq = c => Math.sign(c) * Math.pow(Math.abs(c), 0.7);
-      const lx = tw * sw * sq(Math.cos(th)), lz = td * sd * sq(Math.sin(th));
-      const cusp = molar && r === 0 ? 0.035 * Math.max(0, Math.cos(th * 2)) : 0;
-      const y = 0.03 + t * ch - cusp;
-      return [cx + lx * ca - lz * sa, upper ? y : -y, cz + lx * sa + lz * ca];
-    }));
-    for (let r = 0; r < rings.length - 1; r++) for (let u = 0; u < U; u++)
-      quads.push({ p: [rings[r][u], rings[r][(u + 1) % U], rings[r + 1][(u + 1) % U], rings[r + 1][u]], up: upper, root: r >= 4 });
-    quads.push({ p: rings[0], up: upper, cap: true });
+  const quads = [], N = 48, ROWS = 40;
+  const sq = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+  // One smooth surface: a rounded crown on top that flows into two short, rounded roots.
+  const pt = (v, th) => {
+    const ph = v * Math.PI, s = Math.sin(ph), sy = Math.cos(ph), sx = s * sq(Math.cos(th), 0.85), sz = s * sq(Math.sin(th), 0.85);
+    if (sy >= 0) {
+      const wide = 1 + 0.1 * sy, x = 0.66 * wide * sx, z = 0.52 * wide * sz;
+      return [x, 0.2 + 0.52 * sq(sy, 0.8) - 0.1 * Math.exp(-(x * x + z * z) / 0.06), z];
+    }
+    const gq = Math.exp(-Math.pow((Math.abs(sx) - 0.55) / 0.36, 2)), y = sy * (0.3 + 0.68 * gq), dp = Math.min(1, -y);
+    return [0.66 * sx * (1 - 0.1 * dp), 0.2 + y, 0.52 * sz * (1 - 0.3 * dp)];
   };
-  for (const up of [true, false]) {
-    for (let i = 0; i < 14; i++) tooth(i, up);
-    for (const off of [-0.13, 0.13]) gum.push({ up, pts: Array.from({ length: 61 }, (_, k) => { const a = (k / 60 - 0.5) * 2.9, r = 1 + off; return [0.92 * Math.sin(a) * r, (up ? 1 : -1) * 0.3, -(1.12 * Math.cos(a) * r) + 0.45]; }) });
+  {
+    const g = Array.from({ length: ROWS + 1 }, (_, r) => Array.from({ length: N }, (_, u) => pt(r / ROWS, u / N * Math.PI * 2)));
+    for (let r = 0; r < ROWS; r++) for (let u = 0; u < N; u++) quads.push({ p: [g[r][u], g[r][(u + 1) % N], g[r + 1][(u + 1) % N], g[r + 1][u]] });
   }
 
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const star = (g, x, y, r, a) => {
+    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath();
+    for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.22 : r, an = k * Math.PI / 4; g.lineTo(x + rr * Math.cos(an), y + rr * Math.sin(an)); }
+    g.closePath(); g.fill();
+  };
+  const FLIP = (() => { const p = quads[N * 6].p, a = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]], b = [p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]]; return a[2] * b[0] - a[0] * b[2] > 0 ? 1 : -1; })();
   const draw = (cv, time) => {
-    const g = cv.getContext('2d'), w = cv.width, hh = cv.height;
-    g.fillStyle = '#04121d'; g.fillRect(0, 0, w, hh);
-    g.strokeStyle = 'rgba(127,227,232,.07)'; g.lineWidth = 1;
-    for (let x = 0; x < w; x += 36) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, hh); g.stroke(); }
-    for (let y = 0; y < hh; y += 36) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-    const yaw = 0.7 * Math.sin(time * 0.45), pitch = 0.2 + 0.1 * Math.sin(time * 0.3);
-    const open = 0.1 + 0.2 * (0.5 + 0.5 * Math.sin(time * 0.8));
-    const scan = Math.sin(time * 1.1) * 1.15;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), co = Math.cos(open), so = Math.sin(open);
-    const P = ([x, y, z], up) => {
-      if (up) y += 0.02; else { const zz = z - 1.0, y2 = y * co + zz * so, z2 = -y * so + zz * co; y = y2 - 0.02; z = z2 + 1.0; }
-      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = 4 / (4 + z2);
-      return [w / 2 + x1 * f * w * 0.33, hh * 0.47 - y1 * f * w * 0.33, z2];
+    const g = cv.getContext('2d'), w = cv.width, hh = cv.height, S = hh * 0.34, CX = w / 2, CY = hh * 0.5;
+    const bg = g.createRadialGradient(CX, hh * 0.42, 10, CX, hh * 0.5, w * 0.75);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#e4f4fc'); bg.addColorStop(1, '#bfe2f5');
+    g.fillStyle = bg; g.fillRect(0, 0, w, hh);
+    g.fillStyle = 'rgba(21,112,184,.13)';
+    for (let x = 18; x < w; x += 30) for (let y = 18; y < hh; y += 30) g.fillRect(x, y, 2, 2);
+    const yaw = 0.8 * Math.sin(time * 0.6), pitch = 0.16 + 0.05 * Math.sin(time * 0.6);
+    const scanY = 0.0 + 0.78 * Math.sin(time * 1.2);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const R = ([x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+    const P = ([x, y, z]) => { const f = 5 / (5 + z); return [CX + x * f * S, CY - (y + 0.12) * f * S]; };
+    // soft shadow under the tooth
+    const sh = g.createRadialGradient(CX, hh * 0.9, 2, CX, hh * 0.9, w * 0.22);
+    sh.addColorStop(0, 'rgba(15,76,129,.22)'); sh.addColorStop(1, 'rgba(15,76,129,0)');
+    g.save(); g.translate(0, hh * 0.9); g.scale(1, 0.22); g.translate(0, -hh * 0.9); g.fillStyle = sh; g.fillRect(0, 0, w, hh * 2); g.restore();
+    const ring = front => {
+      g.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const a = (front ? Math.PI : 0) + k / 48 * Math.PI, v = R([0.95 * Math.cos(a + yaw), scanY, 0.95 * Math.sin(a + yaw)]), [X, Y] = P(v);
+        k ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.strokeStyle = 'rgba(0,174,199,.12)'; g.lineWidth = 18; g.stroke(); g.strokeStyle = 'rgba(0,174,199,.22)'; g.lineWidth = 8; g.stroke();
+      g.strokeStyle = 'rgba(0,174,199,.9)'; g.lineWidth = 2.2; g.stroke();
     };
-    const items = quads.map(q => { const pp = q.p.map(v => P(v, q.up)); return { q, pp, z: pp.reduce((s, v) => s + v[2], 0) / pp.length, sx: q.p.reduce((s, v) => s + v[0], 0) / q.p.length }; });
-    for (const G of gum) { const pp = G.pts.map(v => P(v, G.up)); items.push({ gum: true, pp, z: pp[30][2] + 0.4 }); }
-    items.sort((a, b) => b.z - a.z);
-    for (const it of items) {
-      g.beginPath(); it.pp.forEach(([X, Y], k) => k ? g.lineTo(X, Y) : g.moveTo(X, Y));
-      if (it.gum) { g.strokeStyle = 'rgba(255,107,157,.55)'; g.lineWidth = 1.5; g.stroke(); continue; }
-      g.closePath();
-      const d = Math.max(0.2, Math.min(1, 0.75 - it.z * 0.45)), lit = Math.abs(it.sx - scan) < 0.06;
-      g.fillStyle = it.q.root ? 'rgba(6,26,42,.55)' : lit ? 'rgba(127,227,232,.45)' : `rgba(10,${40 + 50 * d},${62 + 60 * d},.94)`;
-      g.fill();
-      g.strokeStyle = lit ? 'rgba(255,255,255,.95)' : it.q.root ? `rgba(95,180,238,${d * 0.28})` : `rgba(127,227,232,${d * 0.8})`;
-      g.lineWidth = lit ? 1.4 : 0.8; g.stroke();
+    const L = [-0.42, 0.66, -0.62], items = [];
+    for (const q of quads) {
+      const v = q.p.map(R);
+      const a = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]], b = [v[3][0] - v[1][0], v[3][1] - v[1][1], v[3][2] - v[1][2]];
+      let n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const len = Math.hypot(...n) || 1, m = [0, 1, 2].map(i => (v[0][i] + v[1][i] + v[2][i] + v[3][i]) / 4);
+      n = n.map(x => FLIP * x / len);
+      if (n[2] > 0.25) continue;                                            // faces pointing away from the viewer
+      const my = (q.p[0][1] + q.p[1][1] + q.p[2][1] + q.p[3][1]) / 4;
+      items.push({ pp: v.map(P), z: m[2], n, my });
     }
-    const [sxp] = P([scan, 0, -0.6], true);
-    const gr = g.createLinearGradient(sxp - 30, 0, sxp + 30, 0); gr.addColorStop(0, 'rgba(127,227,232,0)'); gr.addColorStop(0.5, 'rgba(127,227,232,.16)'); gr.addColorStop(1, 'rgba(127,227,232,0)');
-    g.fillStyle = gr; g.fillRect(sxp - 30, 0, 60, hh);
+    items.sort((a, b) => b.z - a.z);
+    ring(false);
+    for (const it of items) {
+      const d = Math.max(0, it.n[0] * L[0] + it.n[1] * L[1] + it.n[2] * L[2]);
+      let col = mix([150, 201, 232], [255, 255, 255], Math.min(1, 0.42 + 0.72 * d));
+      const spec = Math.pow(d, 14); if (spec > 0.02) col = mix(col, [255, 255, 255], Math.min(1, spec));
+      g.fillStyle = g.strokeStyle = `rgb(${col})`; g.lineWidth = 1.2;
+      g.beginPath(); it.pp.forEach(([X, Y], k) => k ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.closePath(); g.fill(); g.stroke();
+    }
+    ring(true);
+    [[0.27, 0.2, 0], [0.74, 0.3, 2.1], [0.7, 0.72, 4.2], [0.22, 0.66, 1.2]].forEach(([fx, fy, ph]) => {
+      const a = Math.max(0, Math.sin(time * 1.8 + ph)); if (a > 0.05) star(g, fx * w, fy * hh, 5 + 11 * a, 0.95 * a);
+    });
   };
   window.__jawDraw = draw;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('[data-jaw]').forEach(cv => {
-    if (still) { draw(cv, 1.2); return; }
+    if (still) { draw(cv, 0.5); return; }
     let on = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(e => { on = e[0].isIntersecting; }).observe(cv);
     const tick = t => { if (on) draw(cv, t / 1000); requestAnimationFrame(tick); };
-    draw(cv, 1.2); requestAnimationFrame(tick);
+    draw(cv, 0.5); requestAnimationFrame(tick);
   });
 }
