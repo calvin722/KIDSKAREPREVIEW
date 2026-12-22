@@ -261,3 +261,4 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
  .stats b{font-size:20px}
  .stats span{font-size:13px}
 }
+.rules.plain li::before{content:none}.rules.plain b{font-size:19px}

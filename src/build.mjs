@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync, copyFileSync, rmSync, cpSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand, locations, stages, services, faqs, dentistPhotos } from './data.mjs';
-import { promoBand, smileTeaser, smilePage, techTeaser, techPage } from './extra.mjs';
+import { promoBand, smileTeaser, smilePage, techTeaser, techPage, careersPage } from './extra.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -81,7 +81,7 @@ ${top}
 <div>${logo(u(''), 'Family Dentistry since ' + brand.since, true)}<p style="margin-top:14px">Dental care for kids, teens, adults and seniors in eight New Mexico communities.</p></div>
 <div><h3>Offices</h3><ul>${locations.map(x => `<li><a href="${u(x.slug + '/')}">${x.city}</a> · <a href="${tel(x.phone)}">${x.phone}</a></li>`).join('')}</ul></div>
 <div><h3>Patients</h3><ul><li><a href="${u('insurance/')}">Insurance and Medicaid</a></li><li><a href="${brand.financingUrl}" rel="noopener">Financing with Cherry</a></li><li><span class="tbd">Patient portal (link needed)</span></li><li><span class="tbd">New patient forms (link needed)</span></li><li><a href="${u('services/')}">Services</a></li></ul></div>
-<div><h3>KidsKare P.C.</h3><ul><li>${esc(brand.corporate.address)}</li><li><a href="${tel(brand.corporate.phone)}">${brand.corporate.phone}</a></li><li><a href="${u('about/')}">About us</a></li><li><a href="${u('contact/')}">Contact</a></li><li><a href="${brand.facebook}" rel="noopener">Facebook</a></li></ul></div>
+<div><h3>KidsKare P.C.</h3><ul><li>${esc(brand.corporate.address)}</li><li><a href="${tel(brand.corporate.phone)}">${brand.corporate.phone}</a></li><li><a href="${u('about/')}">About us</a></li><li><a href="${u('contact/')}">Contact</a></li><li><a href="${u('careers/')}">Careers</a></li><li><a href="${brand.facebook}" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="legal"><span>© 2026 KidsKare P.C. All rights reserved.</span><span>Website by Cactus Branch LLC</span></div></div></footer>
 ${mbar}
 <script src="${asset('site.js')}" defer></script>
@@ -165,6 +165,14 @@ ${techTeaser(h)}
   });
 
   // CONTACT
+  // CAREERS
+  page({
+    path: 'careers/', active: 'Careers',
+    title: 'Careers at KidsKare P.C. | Dental Jobs in New Mexico',
+    desc: 'Join the KidsKare P.C. team. Openings for dentists, hygienists and dental staff at our eight New Mexico family dental offices.',
+    body: () => careersPage(h),
+  });
+
   page({
     path: 'contact/', active: 'Contact',
     title: 'Contact KidsKare P.C. | 8 New Mexico Offices',
@@ -216,7 +224,7 @@ ${techTeaser(h, L)}
   cpSync(join(ROOT, 'src/img'), join(out, 'img'), { recursive: true });
   if (mode === 'prod') {
     writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n# staging: replace at launch with Allow and the sitemap line\n');
-    const urls = ['', 'locations/', 'about/', 'services/', 'smile-center/', 'technology/', 'insurance/', 'contact/', ...locations.map(L => L.slug + '/')];
+    const urls = ['', 'locations/', 'about/', 'services/', 'smile-center/', 'technology/', 'insurance/', 'careers/', 'contact/', ...locations.map(L => L.slug + '/')];
     writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(p => `  <url><loc>${brand.domain}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
     // Apache (Hostinger) 301s from the old WordPress location URLs
     writeFileSync(join(out, '.htaccess'), `# 301 redirects from the old site\nRewriteEngine On\n${locations.map(L => `Redirect 301 ${L.oldUrl} /${L.slug}/`).join('\n')}\nRedirect 301 /about-us/ /about/\nRedirect 301 /meet-our-dentists/ /about/\nRedirect 301 /kidskare-lab/ /technology/\n`);
